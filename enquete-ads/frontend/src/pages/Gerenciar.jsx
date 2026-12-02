@@ -112,28 +112,16 @@ function Painel({ usuario, aoSair }) {
     }
   }
 
-  async function sair() {
-    try { await gestao('sair/', { metodo: 'POST' }) } catch { /* já saiu */ }
-    aoSair()
-  }
-
   if (!dados) {
-    return <main className="gestao"><Logo /><p className="apoio">{erro || 'Carregando…'}</p></main>
+    return <main className="gestao"><p className="apoio">{erro || 'Carregando…'}</p></main>
   }
 
   const { atual, arquivadas } = dados
 
   return (
     <main className="gestao">
-      <header className="gestao-cab">
-        <Logo />
-        <div className="usuario">
-          <span>{usuario}</span>
-          <button type="button" className="botao neutro pequeno" onClick={sair}>Sair</button>
-        </div>
-      </header>
       <p className="eyebrow">Enquete ADS</p>
-      <h1 className="titulo">Área do organizador</h1>
+      <h1 className="titulo">Painel</h1>
 
       {aviso && <p className="aviso-ok" role="status">{aviso}</p>}
       {erro && <p className="erro" role="alert">{erro}</p>}
@@ -248,16 +236,8 @@ function Painel({ usuario, aoSair }) {
   )
 }
 
-export default function Gerenciar() {
-  const [sessao, setSessao] = useState(null)
-
-  useEffect(() => {
-    gestao('sessao/')
-      .then((s) => setSessao(s))
-      .catch(() => setSessao({ logado: false }))
-  }, [])
-
-  const sair = useCallback(() => setSessao({ logado: false }), [])
+export default function Gerenciar({ sessao, setSessao }) {
+  const sair = useCallback(() => setSessao({ logado: false }), [setSessao])
 
   if (!sessao) return <main className="gestao estreita"><Logo /><p className="apoio">Carregando…</p></main>
   if (!sessao.logado) return <Entrar aoEntrar={(usuario) => setSessao({ logado: true, usuario })} />

@@ -33,7 +33,11 @@ function Nuvem({ palavras }) {
   }
   const max = palavras[0].n
   const min = palavras[palavras.length - 1].n
-  const tamanho = (n) => (max === min ? 64 : 32 + ((n - min) / (max - min)) * 88)
+  // Escala pela tela: em notebook a nuvem encolhe para caber sem cortar
+  const palco = document.querySelector('.palco')
+  const [W, H] = palco ? [palco.clientWidth, palco.clientHeight] : [window.innerWidth, window.innerHeight]
+  const escala = W < 760 ? Math.min(0.42, W / 1100) : 0.9 * Math.max(0.55, Math.min(1, H / 1000, W / 1700))
+  const tamanho = (n) => escala * (max === min ? 64 : 32 + ((n - min) / (max - min)) * 88)
   // Embaralha de forma estável (pelo texto) para a nuvem não ficar em ordem de tamanho
   const chave = (t) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)
   const ordem = [...palavras].sort((a, b) => chave(a.texto) - chave(b.texto))
@@ -140,9 +144,9 @@ function PaginaInteresses({ d }) {
 }
 
 const PAGINAS = [
-  { titulo: 'Quem é a turma', Componente: PaginaTurma },
-  { titulo: 'De onde vocês são', Componente: PaginaLocais },
-  { titulo: 'O que vocês querem construir', Componente: PaginaInteresses },
+  { titulo: 'Quem é a turma', curto: 'Turma', Componente: PaginaTurma },
+  { titulo: 'De onde vocês são', curto: 'Locais', Componente: PaginaLocais },
+  { titulo: 'O que vocês querem construir', curto: 'Interesses', Componente: PaginaInteresses },
 ]
 
 function paginaInicial() {
@@ -162,6 +166,7 @@ export default function Resultados() {
       const url = new URL(window.location.href)
       url.searchParams.set('p', String(nova + 1))
       window.history.replaceState(null, '', url)
+      setTimeout(() => window.dispatchEvent(new Event('paginaresultados')))
       return nova
     })
   }, [])
@@ -175,6 +180,21 @@ export default function Resultados() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
+  }, [ir])
+
+  // Deslizar o dedo para os lados troca de página (celular e tablet)
+  useEffect(() => {
+    let x0 = null, y0 = null
+    const ini = (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }
+    const fim = (e) => {
+      if (x0 === null) return
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) ir((p) => p + (dx < 0 ? 1 : -1))
+      x0 = null
+    }
+    window.addEventListener('touchstart', ini, { passive: true })
+    window.addEventListener('touchend', fim, { passive: true })
+    return () => { window.removeEventListener('touchstart', ini); window.removeEventListener('touchend', fim) }
   }, [ir])
 
   if (!dados) {
@@ -207,6 +227,13 @@ export default function Resultados() {
       <div className="pagina" key={pagina}>
         <Componente d={dados} />
       </div>
+
+      <nav className="segmentos" aria-label="Páginas de resultado">
+        {PAGINAS.map((p, i) => (
+          <button key={p.titulo} type="button" className={'segmento' + (i === pagina ? ' ativo' : '')}
+                  aria-current={i === pagina} onClick={() => ir(i)}>{p.curto}</button>
+        ))}
+      </nav>
 
       <nav className="pontos" aria-label="Páginas de resultado">
         {PAGINAS.map((p, i) => (
