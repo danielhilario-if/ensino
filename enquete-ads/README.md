@@ -7,12 +7,21 @@ Django + SQLite no backend, React (Vite) no frontend, tudo num único container.
 
 | Rota | Para quê | Quando usar |
 |---|---|---|
-| `/` | Celular dos alunos: 3 perguntas e envio | Abre pelo QR code |
-| `/telao` | QR code grande e contador ao vivo | Slide 4 |
-| `/resultados` | Barras e nuvem de palavras ao vivo | Slide 15 |
-| `/admin` | Ver respostas e ocultar palavras da nuvem | Durante a palestra, no celular |
+| `/` | Celular dos alunos: 7 perguntas e envio | Abre pelo QR code |
+| `/telao` | QR code grande e contador ao vivo | Slide da enquete |
+| `/resultados` | Resultados ao vivo em 3 páginas | Slide do resultado |
+| `/admin` | Ver respostas, ocultar palavras e corrigir cidades | Durante a palestra, no celular |
 
-As telas do telão atualizam sozinhas a cada 2 segundos.
+Perguntas: cidade e estado, começando ou já trabalha, uso de IA, tipos de sistema (até 2),
+setor, pesquisa/extensão no 1º ano e uma palavra sobre o curso.
+
+Páginas de `/resultados`: 1 · Quem é a turma (perfil, IA, nuvem), 2 · De onde vocês são
+(cidades e estados), 3 · O que vocês querem construir (sistemas, setores, pesquisa).
+Troque de página com as setas, PageUp/PageDown, espaço (funciona com passador de slides)
+ou as teclas 1, 2 e 3. Também dá para abrir direto: `/resultados?p=2`.
+
+As telas do telão atualizam sozinhas a cada 2 segundos. No celular, a lista de cidades
+vem do IBGE como sugestão; se não carregar, a pessoa digita a cidade normalmente.
 O QR code usa o endereço em que o site está aberto, então não precisa configurar nada.
 
 ## Subir no EasyPanel (VPS Hostinger)

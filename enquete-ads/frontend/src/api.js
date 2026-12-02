@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const CHAVE_ID = 'enquete-ads:voter-id'
-const CHAVE_OK = 'enquete-ads:respondeu'
+const CHAVE_OK = 'enquete-ads:respondeu-v2'
 
 function novoId() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID()
@@ -31,11 +31,11 @@ export function voterId() {
 export const jaRespondeu = () => lerStorage(CHAVE_OK) === '1'
 export const marcarRespondido = () => gravarStorage(CHAVE_OK, '1')
 
-export async function enviarResposta({ perfil, uso_ia, palavra }) {
+export async function enviarResposta(resposta) {
   const resp = await fetch('/api/responder/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ voter_id: voterId(), perfil, uso_ia, palavra }),
+    body: JSON.stringify({ voter_id: voterId(), ...resposta }),
   })
   const dados = await resp.json().catch(() => ({}))
   return { status: resp.status, ...dados }

@@ -5,10 +5,10 @@ from .models import Resposta
 
 @admin.register(Resposta)
 class RespostaAdmin(admin.ModelAdmin):
-    list_display = ("palavra", "perfil", "uso_ia", "oculta", "criado_em")
-    list_filter = ("perfil", "uso_ia", "oculta")
-    list_editable = ("oculta",)
-    search_fields = ("palavra",)
+    list_display = ("palavra", "cidade", "uf", "perfil", "setor", "pesquisa", "oculta", "criado_em")
+    list_filter = ("uf", "perfil", "uso_ia", "setor", "pesquisa", "oculta")
+    list_editable = ("oculta", "cidade")
+    search_fields = ("palavra", "cidade")
     readonly_fields = ("voter_id", "criado_em")
     actions = ["ocultar", "mostrar"]
 
