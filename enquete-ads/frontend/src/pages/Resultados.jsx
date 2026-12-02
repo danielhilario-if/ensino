@@ -67,6 +67,7 @@ export default function Resultados() {
     <main className="resultados">
       <header className="res-cab">
         <div>
+          <img className="logo" src="/logo-ifgoiano.png" alt="Instituto Federal Goiano, Campus Catalão" />
           <p className="eyebrow">Ao vivo</p>
           <h1 className="titulo-telao">O resultado da enquete</h1>
         </div>

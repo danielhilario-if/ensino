@@ -65,6 +65,9 @@ export default function Responder() {
     return (
       <main className="celular">
         <div className="obrigado">
+          <div className="check" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </div>
           <p className="eyebrow">Resposta enviada</p>
           <h1 className="titulo">Valeu! Agora olhe para o telão.</h1>
           <p className="apoio">Daqui a pouco vocês vão ver o resultado de todo mundo.</p>
@@ -75,6 +78,7 @@ export default function Responder() {
 
   return (
     <main className="celular">
+      <img className="logo" src="/logo-ifgoiano.png" alt="Instituto Federal Goiano, Campus Catalão" />
       <p className="eyebrow">Aula inaugural · ADS</p>
       <h1 className="titulo">Responda em 30 segundos</h1>
 

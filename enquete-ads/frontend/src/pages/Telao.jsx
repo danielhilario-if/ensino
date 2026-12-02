@@ -8,6 +8,7 @@ export default function Telao() {
 
   return (
     <main className="telao">
+      <img className="logo" src="/logo-ifgoiano.png" alt="Instituto Federal Goiano, Campus Catalão" />
       <div className="telao-texto">
         <p className="eyebrow">Sua vez</p>
         <h1 className="mega">Pegue o celular</h1>
@@ -18,7 +19,7 @@ export default function Telao() {
         </div>
       </div>
       <div className="qr-cartao">
-        <QRCodeSVG value={endereco} size={420} bgColor="#F4F4F1" fgColor="#0E1116" level="M" />
+        <QRCodeSVG value={endereco} size={420} bgColor="#FFFFFF" fgColor="#1D1D1F" level="M" />
         <p className="qr-url">{endereco.replace(/^https?:\/\//, '')}</p>
       </div>
     </main>
