@@ -1,23 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useResultados } from '../api.js'
 
+// Paleta por posição no ranking: verde, azul e cinza, em tons que combinam
+const PALETA = [
+  { barra: '#2E9D41', texto: '#1F7A35' }, // verde IF Goiano
+  { barra: '#2F7DE1', texto: '#1E5FB4' }, // azul
+  { barra: '#72C17A', texto: '#2F7A3A' }, // verde claro
+  { barra: '#7FB2EE', texto: '#2D6AB3' }, // azul claro
+  { barra: '#8E8E93', texto: '#5E5E63' }, // cinza
+  { barra: '#B7C3D3', texto: '#5B6675' }, // cinza azulado
+]
+
 function Barras({ titulo, itens, total, rotulo = (i) => i.rotulo, chave = (i) => i.chave }) {
   const maior = Math.max(1, ...itens.map((i) => i.n))
+  const ordem = [...itens].sort((a, b) => b.n - a.n).map(chave)
   return (
     <section className="bloco">
       {titulo && <h2 className="bloco-titulo">{titulo}</h2>}
       <ul className="barras">
         {itens.map((i) => {
           const pct = total ? Math.round((i.n / total) * 100) : 0
-          const lider = i.n === maior && i.n > 0
+          const cor = PALETA[Math.min(ordem.indexOf(chave(i)), PALETA.length - 1)]
           return (
-            <li key={chave(i)} className={'barra' + (lider ? ' lider' : '')}>
+            <li key={chave(i)} className="barra">
               <div className="barra-topo">
                 <span className="barra-rot">{rotulo(i)}</span>
-                <span className="barra-num">{pct}% · {i.n}</span>
+                <span className="barra-num" style={i.n > 0 ? { color: cor.texto, fontWeight: 600 } : undefined}>{pct}% · {i.n}</span>
               </div>
               <div className="barra-trilho">
-                <div className="barra-cheia" style={{ width: `${(i.n / maior) * 100}%` }} />
+                <div className="barra-cheia" style={{ width: `${(i.n / maior) * 100}%`, background: cor.barra }} />
               </div>
             </li>
           )
@@ -46,7 +57,7 @@ function Nuvem({ palavras }) {
       {ordem.map((p, idx) => (
         <span
           key={p.texto}
-          className={'palavra' + (p.n === max ? ' top' : idx % 2 ? ' suave' : '')}
+          className={'palavra' + (p.n === max ? ' top' : ['', ' azul', ' suave'][idx % 3])}
           style={{ fontSize: `${tamanho(p.n)}px` }}
           title={`${p.n} ${p.n === 1 ? 'voto' : 'votos'}`}
         >
@@ -97,7 +108,7 @@ function PaginaLocais({ d }) {
           {locais.estados.length ? (
             <div className="estados">
               {locais.estados.map((e, i) => (
-                <span key={e.uf} className={'estado' + (i === 0 ? ' top' : '')} title={e.nome}>
+                <span key={e.uf} className={'estado' + ([' top', ' azul', ' verde2'][i] ?? '')} title={e.nome}>
                   <b>{e.uf}</b> {e.n}
                 </span>
               ))}

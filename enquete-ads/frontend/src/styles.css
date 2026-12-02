@@ -451,3 +451,11 @@ h1, h2, p { margin: 0; }
 .sugestoes button:hover, .sugestoes button:active { background: var(--bg); }
 .sugestoes li + li { border-top: 1px solid var(--linha); }
 .dica-cidade { margin-top: 8px; font-size: 14px; color: #B3261E; }
+
+/* Paleta combinada: verde, azul e cinza */
+.palavra.azul { color: #2F7DE1; }
+.estado.azul { background: rgba(47, 125, 225, 0.12); }
+.estado.azul b { color: #1E5FB4; }
+.estado.verde2 { background: rgba(114, 193, 122, 0.16); }
+.estado.verde2 b { color: #2F7A3A; }
+.bloco.destaque > :nth-child(2) .ng-valor { color: #2F7DE1; }
