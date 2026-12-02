@@ -1,0 +1,22 @@
+# Uma palavra por linha, sem acento e em minúsculas.
+# A comparação é com a palavra inteira. Termine com * para valer como prefixo
+# (ex.: arrombad* pega arrombado e arrombada).
+# Respostas com esses termos são gravadas, mas entram ocultas no telão.
+porra
+caralho
+merda
+bosta
+puta
+puto
+foda
+fdp
+cu
+cuzao
+viado
+buceta
+piroca
+arrombad*
+desgraca*
+otario
+otaria
+idiota

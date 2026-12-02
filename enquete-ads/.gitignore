@@ -1,0 +1,6 @@
+frontend/node_modules/
+backend/frontend_dist/
+backend/staticfiles/
+backend/db.sqlite3
+__pycache__/
+.env
