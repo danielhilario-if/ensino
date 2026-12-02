@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { enviarResposta, jaRespondeu, marcarRespondido } from '../api.js'
+import { buscarColetaAtual, enviarResposta, jaRespondeu, marcarRespondido } from '../api.js'
 
 const PROXIMOS = [
   ['GO', 'Goiás'], ['MG', 'Minas Gerais'], ['DF', 'Distrito Federal'],
@@ -97,6 +97,15 @@ function Opcoes({ opcoes, valor, onChange, nome, multiplo = false, max = 1 }) {
   )
 }
 
+function LinkOrganizador() {
+  return (
+    <a className="link-organizador" href="/gerenciar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      Área do organizador
+    </a>
+  )
+}
+
 function Pergunta({ numero, titulo, dica, children }) {
   return (
     <section className="pergunta">
@@ -119,8 +128,16 @@ export default function Responder() {
   const [palavra, setPalavra] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
-  const [feito, setFeito] = useState(jaRespondeu())
+  const [coletaId, setColetaId] = useState(null)
+  const [feito, setFeito] = useState(false)
   const municipios = useMunicipios(uf)
+
+  // Descobre a coleta aberta para saber se este celular já respondeu nela
+  useEffect(() => {
+    buscarColetaAtual()
+      .then((c) => { setColetaId(c.id); setFeito(jaRespondeu(c.id)) })
+      .catch(() => {})
+  }, [])
 
   const completo =
     uf && cidade.trim() && perfil && uso && sistemas.length > 0 && setor && pesquisa && palavra.trim()
@@ -133,7 +150,7 @@ export default function Responder() {
     try {
       const r = await enviarResposta({ uf, cidade, perfil, uso_ia: uso, sistemas, setor, pesquisa, palavra })
       if (r.status === 201 || r.status === 409) {
-        marcarRespondido()
+        marcarRespondido(coletaId)
         setFeito(true)
         window.scrollTo(0, 0)
       } else {
@@ -158,6 +175,7 @@ export default function Responder() {
           <h1 className="titulo">Valeu! Agora olhe para o telão.</h1>
           <p className="apoio">Daqui a pouco vocês vão ver o resultado de todo mundo.</p>
         </div>
+        <LinkOrganizador />
       </main>
     )
   }
@@ -244,6 +262,7 @@ export default function Responder() {
         </button>
         <p className="aviso">Anônimo. Nenhum dado pessoal é coletado.</p>
       </form>
+      <LinkOrganizador />
     </main>
   )
 }

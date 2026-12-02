@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import UFS, Resposta
+from .models import UFS, Coleta, Resposta
 from .palavras import bloqueada, chave_cidade, normalizar, normalizar_cidade
 
 PERFIS = dict(Resposta.PERFIL)
@@ -76,6 +76,7 @@ def responder(request):
 
     try:
         Resposta.objects.create(
+            coleta=Coleta.atual(),
             voter_id=voter_id,
             uf=uf,
             cidade=cidade_tela,
@@ -99,8 +100,14 @@ def _contagem(mapa, contador):
 
 @never_cache
 @require_GET
-def resultados(request):
-    qs = Resposta.objects.all()
+def coleta_atual(request):
+    """Qual coleta está recebendo respostas (o celular usa para saber se já votou nela)."""
+    coleta = Coleta.atual()
+    return JsonResponse({"id": coleta.id, "nome": coleta.nome})
+
+
+def agregar(qs):
+    """Monta os números das telas de resultado a partir de um conjunto de respostas."""
     total = qs.count()
 
     perfil = Counter(qs.values_list("perfil", flat=True))
@@ -123,27 +130,43 @@ def resultados(request):
     }
     estados = Counter(u for u in qs.values_list("uf", flat=True) if u)
 
-    return JsonResponse(
-        {
-            "total": total,
-            "perfil": _contagem(PERFIS, perfil),
-            "uso_ia": _contagem(USOS, uso),
-            "sistemas": sorted(_contagem(SISTEMAS, sistemas), key=lambda i: -i["n"]),
-            "setor": sorted(_contagem(SETORES, setor), key=lambda i: -i["n"]),
-            "pesquisa": _contagem(PESQUISA, pesquisa),
-            "locais": {
-                "total_cidades": len(cidades),
-                "total_estados": len(estados),
-                "cidades": [
-                    {"cidade": rotulos[c], "uf": c[1], "n": n} for c, n in cidades.most_common(6)
-                ],
-                "estados": [
-                    {"uf": u, "nome": NOMES_UF[u], "n": n} for u, n in estados.most_common()
-                ],
-            },
-            "palavras": [{"texto": t, "n": n} for t, n in palavras.most_common(40)],
-        }
-    )
+    return {
+        "total": total,
+        "perfil": _contagem(PERFIS, perfil),
+        "uso_ia": _contagem(USOS, uso),
+        "sistemas": sorted(_contagem(SISTEMAS, sistemas), key=lambda i: -i["n"]),
+        "setor": sorted(_contagem(SETORES, setor), key=lambda i: -i["n"]),
+        "pesquisa": _contagem(PESQUISA, pesquisa),
+        "locais": {
+            "total_cidades": len(cidades),
+            "total_estados": len(estados),
+            "cidades": [
+                {"cidade": rotulos[c], "uf": c[1], "n": n} for c, n in cidades.most_common(6)
+            ],
+            "estados": [
+                {"uf": u, "nome": NOMES_UF[u], "n": n} for u, n in estados.most_common()
+            ],
+        },
+        "palavras": [{"texto": t, "n": n} for t, n in palavras.most_common(40)],
+    }
+
+
+@never_cache
+@require_GET
+def resultados(request):
+    """Resultados da coleta ativa. Coletas arquivadas (?coleta=ID) só para o organizador."""
+    coleta_id = request.GET.get("coleta")
+    if coleta_id:
+        if not (request.user.is_authenticated and request.user.is_staff):
+            return _erro("Entre como organizador para ver coletas arquivadas.", status=403)
+        coleta = Coleta.objects.filter(pk=coleta_id).first() if coleta_id.isdigit() else None
+        if coleta is None:
+            return _erro("Coleta não encontrada.", status=404)
+    else:
+        coleta = Coleta.atual()
+    dados = agregar(coleta.respostas.all())
+    dados["coleta"] = {"id": coleta.id, "nome": coleta.nome, "ativa": coleta.ativa}
+    return JsonResponse(dados)
 
 
 @never_cache

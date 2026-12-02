@@ -11,6 +11,31 @@ UFS = [
 ]
 
 
+class Coleta(models.Model):
+    """Uma rodada da enquete (ex.: a aula inaugural). Só uma fica ativa por vez."""
+
+    nome = models.CharField(max_length=80)
+    ativa = models.BooleanField(default=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    arquivada_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criada_em"]
+        verbose_name = "coleta"
+        verbose_name_plural = "coletas"
+
+    def __str__(self):
+        return self.nome
+
+    @classmethod
+    def atual(cls):
+        """Devolve a coleta ativa, criando uma se não houver."""
+        coleta = cls.objects.filter(ativa=True).order_by("-criada_em").first()
+        if coleta is None:
+            coleta = cls.objects.create(nome="Aula inaugural ADS", ativa=True)
+        return coleta
+
+
 class Resposta(models.Model):
     PERFIL = [
         ("iniciante", "Começando agora"),
@@ -43,8 +68,9 @@ class Resposta(models.Model):
         ("nao", "Ainda não"),
     ]
 
-    # Identificador anônimo gerado no celular, evita voto duplicado
-    voter_id = models.UUIDField(unique=True)
+    coleta = models.ForeignKey(Coleta, on_delete=models.CASCADE, related_name="respostas")
+    # Identificador anônimo gerado no celular, evita voto duplicado na mesma coleta
+    voter_id = models.UUIDField()
     uf = models.CharField("estado", max_length=2, choices=UFS, blank=True, default="")
     cidade = models.CharField(max_length=60, blank=True, default="")
     perfil = models.CharField(max_length=20, choices=PERFIL)
@@ -62,6 +88,9 @@ class Resposta(models.Model):
 
     class Meta:
         ordering = ["-criado_em"]
+        constraints = [
+            models.UniqueConstraint(fields=["coleta", "voter_id"], name="um_voto_por_coleta"),
+        ]
         verbose_name = "resposta"
         verbose_name_plural = "respostas"
 

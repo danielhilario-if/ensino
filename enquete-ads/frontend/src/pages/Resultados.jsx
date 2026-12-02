@@ -150,8 +150,10 @@ function paginaInicial() {
   return p >= 1 && p <= PAGINAS.length ? p - 1 : 0
 }
 
+const COLETA = new URLSearchParams(window.location.search).get('coleta')
+
 export default function Resultados() {
-  const { dados, erro } = useResultados(2000)
+  const { dados, erro } = useResultados(2000, COLETA)
   const [pagina, setPagina] = useState(paginaInicial)
 
   const ir = useCallback((n) => {
@@ -178,7 +180,8 @@ export default function Resultados() {
   if (!dados) {
     return (
       <main className="resultados">
-        <p className="apoio grande">{erro ? 'Sem conexão com o servidor…' : 'Carregando…'}</p>
+        <p className="apoio grande">{erro || 'Carregando…'}</p>
+        {erro && COLETA && <p className="apoio" style={{ marginTop: 16 }}><a href="/gerenciar">Entrar como organizador</a></p>}
       </main>
     )
   }
@@ -190,7 +193,9 @@ export default function Resultados() {
       <header className="res-cab">
         <div>
           <img className="logo" src="/logo-ifgoiano.png" alt="Instituto Federal Goiano, Campus Catalão" />
-          <p className="eyebrow">Ao vivo · {pagina + 1} de {PAGINAS.length}</p>
+          <p className="eyebrow">
+            {dados.coleta && !dados.coleta.ativa ? `Arquivada · ${dados.coleta.nome}` : 'Ao vivo'} · {pagina + 1} de {PAGINAS.length}
+          </p>
           <h1 className="titulo-telao">{titulo}</h1>
         </div>
         <div className="contador pequeno">

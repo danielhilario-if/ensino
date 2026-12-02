@@ -10,6 +10,7 @@ Django + SQLite no backend, React (Vite) no frontend, tudo num único container.
 | `/` | Celular dos alunos: 7 perguntas e envio | Abre pelo QR code |
 | `/telao` | QR code grande e contador ao vivo | Slide da enquete |
 | `/resultados` | Resultados ao vivo em 3 páginas | Slide do resultado |
+| `/gerenciar` | Área do organizador: login, limpar, arquivar, CSV | Antes e depois da palestra |
 | `/admin` | Ver respostas, ocultar palavras e corrigir cidades | Durante a palestra, no celular |
 
 Perguntas: cidade e estado, começando ou já trabalha, uso de IA, tipos de sistema (até 2),
@@ -46,11 +47,24 @@ DJANGO_SUPERUSER_PASSWORD=uma-senha-forte
 
 Para gerar a chave secreta: `python -c "import secrets; print(secrets.token_urlsafe(50))"`
 
+## Área do organizador (`/gerenciar`)
+
+No rodapé do celular há o link discreto "Área do organizador". Entre com o usuário criado por
+`python manage.py createsuperuser` (no Console do app, no EasyPanel). Lá você:
+
+- vê a **coleta ativa** e quantas respostas ela tem;
+- **arquiva** a coleta (guarda as respostas) e abre uma nova, vazia; o mesmo celular pode responder de novo na coleta nova;
+- **limpa** as respostas da coleta ativa (apaga de vez, com confirmação);
+- vê os **resultados de coletas arquivadas** (`/resultados?coleta=ID`, só para quem está logado), baixa o **CSV** (abre no Excel) ou **exclui** a coleta;
+- renomeia a coleta e abre a moderação de respostas.
+
+O login bloqueia por 10 minutos depois de 5 senhas erradas no mesmo endereço.
+
 ## Antes da palestra
 
 - Teste com alguns celulares, no Wi-Fi e no 4G do local.
-- Apague as respostas de teste. No terminal do container, no EasyPanel:
-  `python manage.py zerar_enquete --sim`
+- Apague as respostas de teste: em `/gerenciar`, use "Limpar respostas" (ou "Arquivar" se quiser guardar os testes).
+  Pelo terminal do container também funciona: `python manage.py zerar_enquete --sim`
 - Deixe um Mentimeter pronto como plano B.
 
 ## Moderação
