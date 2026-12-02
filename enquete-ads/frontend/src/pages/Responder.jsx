@@ -46,25 +46,86 @@ const PESQUISA = [
 ]
 const MAX_SISTEMAS = 2
 
-// Lista oficial de municípios do IBGE, só como sugestão (se falhar, digita livre)
+// Lista oficial de municípios do IBGE para o estado escolhido.
+// Se a API do IBGE não responder, o campo aceita a cidade digitada livremente.
 const cacheMunicipios = {}
 function useMunicipios(uf) {
-  const [lista, setLista] = useState([])
+  const [estado, setEstado] = useState({ lista: [], carregando: false })
   useEffect(() => {
-    if (!uf) { setLista([]); return }
-    if (cacheMunicipios[uf]) { setLista(cacheMunicipios[uf]); return }
+    if (!uf) { setEstado({ lista: [], carregando: false }); return }
+    if (cacheMunicipios[uf]) { setEstado({ lista: cacheMunicipios[uf], carregando: false }); return }
     let ativo = true
+    setEstado({ lista: [], carregando: true })
     fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`)
       .then((r) => (r.ok ? r.json() : []))
       .then((dados) => {
         const nomes = dados.map((m) => m.nome)
-        cacheMunicipios[uf] = nomes
-        if (ativo) setLista(nomes)
+        if (nomes.length) cacheMunicipios[uf] = nomes
+        if (ativo) setEstado({ lista: nomes, carregando: false })
       })
-      .catch(() => ativo && setLista([]))
+      .catch(() => ativo && setEstado({ lista: [], carregando: false }))
     return () => { ativo = false }
   }, [uf])
-  return lista
+  return estado
+}
+
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+function buscar(lista, texto, max = 8) {
+  const q = semAcento(texto)
+  if (!q) return lista.slice(0, max)
+  const comeca = [], contem = []
+  for (const nome of lista) {
+    const n = semAcento(nome)
+    if (n.startsWith(q)) comeca.push(nome)
+    else if (n.includes(q)) contem.push(nome)
+    if (comeca.length >= max) break
+  }
+  return [...comeca, ...contem].slice(0, max)
+}
+
+// Campo de cidade com sugestões da lista do IBGE (funciona igual no iPhone e no Android)
+function CidadeIBGE({ uf, valor, onChange, municipios, carregando }) {
+  const [aberto, setAberto] = useState(false)
+  const valida = municipios.some((m) => semAcento(m) === semAcento(valor))
+  const sugestoes = aberto && municipios.length ? buscar(municipios, valida ? '' : valor) : []
+  return (
+    <div className="cidade-busca">
+      <input
+        className={'campo' + (valida ? ' ok' : '')}
+        type="text"
+        aria-label="Cidade"
+        role="combobox"
+        aria-expanded={sugestoes.length > 0}
+        aria-autocomplete="list"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={60}
+        placeholder={!uf ? 'Escolha o estado primeiro' : carregando ? 'Carregando cidades do IBGE…' : 'Digite e escolha sua cidade'}
+        disabled={!uf}
+        value={valor}
+        onFocus={() => setAberto(true)}
+        onBlur={() => setTimeout(() => setAberto(false), 150)}
+        onChange={(e) => { onChange(e.target.value); setAberto(true) }}
+      />
+      {valida && <span className="cidade-ok" aria-hidden="true">✓</span>}
+      {sugestoes.length > 0 && (
+        <ul className="sugestoes" role="listbox">
+          {sugestoes.map((m) => (
+            <li key={m} role="option" aria-selected={m === valor}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(m); setAberto(false) }}>
+                {m}<span>{uf}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {uf && !carregando && municipios.length > 0 && valor.trim() && !valida && !aberto && (
+        <p className="dica-cidade">Escolha a cidade na lista</p>
+      )}
+    </div>
+  )
 }
 
 function Opcoes({ opcoes, valor, onChange, nome, multiplo = false, max = 1 }) {
@@ -130,7 +191,8 @@ export default function Responder() {
   const [erro, setErro] = useState('')
   const [coletaId, setColetaId] = useState(null)
   const [feito, setFeito] = useState(false)
-  const municipios = useMunicipios(uf)
+  const { lista: municipios, carregando: carregandoCidades } = useMunicipios(uf)
+  const cidadeOk = !!cidade.trim() && (municipios.length === 0 || municipios.some((m) => semAcento(m) === semAcento(cidade)))
 
   // Descobre a coleta aberta para saber se este celular já respondeu nela
   useEffect(() => {
@@ -140,7 +202,7 @@ export default function Responder() {
   }, [])
 
   const completo =
-    uf && cidade.trim() && perfil && uso && sistemas.length > 0 && setor && pesquisa && palavra.trim()
+    uf && cidadeOk && perfil && uso && sistemas.length > 0 && setor && pesquisa && palavra.trim()
 
   async function enviar(e) {
     e.preventDefault()
@@ -204,21 +266,7 @@ export default function Responder() {
                 {UFS.map(([s, n]) => <option key={s} value={s}>{n}</option>)}
               </optgroup>
             </select>
-            <input
-              className="campo"
-              type="text"
-              list="municipios"
-              aria-label="Cidade"
-              autoComplete="off"
-              maxLength={60}
-              placeholder={uf ? 'Cidade' : 'Escolha o estado primeiro'}
-              disabled={!uf}
-              value={cidade}
-              onChange={(e) => setCidade(e.target.value)}
-            />
-            <datalist id="municipios">
-              {municipios.map((m) => <option key={m} value={m} />)}
-            </datalist>
+            <CidadeIBGE uf={uf} valor={cidade} onChange={setCidade} municipios={municipios} carregando={carregandoCidades} />
           </div>
         </Pergunta>
 

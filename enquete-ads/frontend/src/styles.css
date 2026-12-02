@@ -284,8 +284,8 @@ h1, h2, p { margin: 0; }
 .coleta-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .coleta-nome { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; }
 .coleta-nome.pequeno { font-size: 19px; letter-spacing: -0.01em; }
-.coleta-total { display: flex; align-items: baseline; gap: 8px; }
-.coleta-total .contador-num { font-size: 56px; }
+.coleta-total { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 2px; }
+.coleta-total .contador-num { font-size: 56px; line-height: 1; }
 .coleta-total .contador-rot { font-size: 17px; }
 .links { display: flex; flex-wrap: wrap; gap: 8px; }
 .acoes-principais { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--linha); }
@@ -427,3 +427,27 @@ h1, h2, p { margin: 0; }
 /* Com o menu aberto, a logo já está na barra: não repete no conteúdo */
 .adm:not(.recolhido) .res-cab .logo, .adm:not(.recolhido) .telao > .logo { display: none; }
 @media (max-width: 899px) { .adm .res-cab .logo, .adm .telao > .logo { display: none; } }
+
+/* Contador: número grande e "respostas" embaixo, alinhados à direita */
+.contador.pequeno { flex-direction: column; align-items: flex-end; text-align: right; gap: 0.4cqh; }
+.contador.pequeno .contador-num { line-height: 0.95; }
+.telao .contador { flex-direction: column; align-items: flex-start; gap: 0.6cqh; }
+.telao .contador .contador-num { line-height: 0.95; }
+
+/* Cidade com sugestões do IBGE */
+.cidade-busca { position: relative; }
+.cidade-busca .campo.ok { padding-right: 44px; }
+.cidade-ok { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--verde); font-weight: 700; font-size: 18px; pointer-events: none; }
+.sugestoes {
+  list-style: none; margin: 6px 0 0; padding: 6px; position: absolute; left: 0; right: 0; top: 100%; z-index: 20;
+  background: var(--cartao); border-radius: 16px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.06);
+  max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.sugestoes button {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 13px 14px; border: 0; border-radius: 11px;
+  background: none; font: inherit; font-size: 17px; color: var(--texto); text-align: left; cursor: pointer;
+}
+.sugestoes button span { color: var(--suave); font-size: 14px; }
+.sugestoes button:hover, .sugestoes button:active { background: var(--bg); }
+.sugestoes li + li { border-top: 1px solid var(--linha); }
+.dica-cidade { margin-top: 8px; font-size: 14px; color: #B3261E; }
